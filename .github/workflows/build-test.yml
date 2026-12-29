@@ -16,8 +16,10 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: "go.mod"
-      - name: build
-        run: make build
+      - name: plugin-check
+        run: make plugin-check
+      - name: test
+        run: make test
       - name: lint
         run: make lint
       - name: generate

@@ -2,6 +2,9 @@
 # use a newer local toolchain. This matches CI/CD behavior.
 export GOTOOLCHAIN ?= go$(shell go list -m -f '{{.GoVersion}}')+auto
 
+# Ensure binaries installed by go install are on PATH.
+export PATH := $(or $(shell go env GOBIN),$(shell go env GOPATH | cut -d: -f1)/bin):$(PATH)
+
 PLUGIN_BINARY=packer-plugin-oxide
 PLUGIN_GO_MODULE=$(shell go list -m)
 
