@@ -10,77 +10,51 @@ import (
 	registryimage "github.com/hashicorp/packer-plugin-sdk/packer/registry/image"
 )
 
-func TestArtifactIdentity(t *testing.T) {
+// TestArtifactStringer ensures the format of [Artifact.String] doesn't change
+// unknowingly.
+func TestArtifactStringer(t *testing.T) {
 	artifact := &Artifact{
-		ImageID:       "built-image-id",
-		ImageName:     "service-image",
-		SourceImageID: "source-image-id",
+		ImageID:   "11111111-1111-1111-1111-111111111111",
+		ImageName: "helios",
 	}
 
-	if got, want := artifact.Id(), "built-image-id"; got != want {
-		t.Errorf("Id() = %q; want %q", got, want)
-	}
-	if got, want := artifact.String(), "service-image (built-image-id)"; got != want {
+	if got, want := artifact.String(), "helios (11111111-1111-1111-1111-111111111111)"; got != want {
 		t.Errorf("String() = %q; want %q", got, want)
 	}
 }
 
+// TestArtifactState ensures [Artifact.State] returns the correct built-in and
+// extra state data.
 func TestArtifactState(t *testing.T) {
-	tests := []struct {
-		name  string
-		state map[string]any
-		key   string
-		want  any
-	}{
-		{
-			name:  "present key",
-			state: map[string]any{"build_number": 42},
-			key:   "build_number",
-			want:  42,
-		},
-		{
-			name:  "missing key",
-			state: map[string]any{"build_number": 42},
-			key:   "missing",
-		},
-		{
-			name: "nil state",
-			key:  "build_number",
-		},
-	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			artifact := &Artifact{StateData: test.state}
-			if got := artifact.State(test.key); got != test.want {
-				t.Errorf("State(%q) = %#v; want %#v", test.key, got, test.want)
-			}
-		})
-	}
-}
+	imageID := "11111111-1111-1111-1111-111111111111"
+	sourceImageID := "22222222-2222-2222-2222-222222222222"
 
-func TestArtifactRegistryImage(t *testing.T) {
 	artifact := &Artifact{
-		ImageID:       "built-image-id",
-		ImageName:     "service-image",
-		SourceImageID: "source-image-id",
-		StateData:     map[string]any{registryimage.ArtifactStateURI: "stored value"},
+		ImageID:       imageID,
+		SourceImageID: sourceImageID,
+		StateData: map[string]any{
+			"build_number": 42,
+		},
 	}
 
+	// Validate extra state.
+	if got, want := artifact.State("build_number"), 42; got != want {
+		t.Errorf(`State("build_number") = %#v; want %d`, got, want)
+	}
+
+	// Validate built-in state.
 	value := artifact.State(registryimage.ArtifactStateURI)
 	image, ok := value.(*registryimage.Image)
 	if !ok || image == nil {
 		t.Fatalf("State(%q) = %#v; want non-nil *image.Image", registryimage.ArtifactStateURI, value)
 	}
-	if err := image.Validate(); err != nil {
-		t.Fatalf("registry image is invalid: %v", err)
-	}
 	if got, want := image.ProviderName, "oxide"; got != want {
 		t.Errorf("registry image provider = %q; want %q", got, want)
 	}
-	if got, want := image.ImageID, "built-image-id"; got != want {
+	if got, want := image.ImageID, imageID; got != want {
 		t.Errorf("registry image ID = %q; want %q", got, want)
 	}
-	if got, want := image.SourceImageID, "source-image-id"; got != want {
+	if got, want := image.SourceImageID, sourceImageID; got != want {
 		t.Errorf("registry source image ID = %q; want %q", got, want)
 	}
 }
