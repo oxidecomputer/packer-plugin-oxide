@@ -46,7 +46,11 @@ func TestArtifactState(t *testing.T) {
 	value := artifact.State(registryimage.ArtifactStateURI)
 	image, ok := value.(*registryimage.Image)
 	if !ok || image == nil {
-		t.Fatalf("State(%q) = %#v; want non-nil *image.Image", registryimage.ArtifactStateURI, value)
+		t.Fatalf(
+			"State(%q) = %#v; want non-nil *image.Image",
+			registryimage.ArtifactStateURI,
+			value,
+		)
 	}
 	if got, want := image.ProviderName, "oxide"; got != want {
 		t.Errorf("registry image provider = %q; want %q", got, want)
